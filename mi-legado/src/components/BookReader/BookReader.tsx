@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBookReaderStore } from '../../store/useBookReaderStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { scopedKey } from '../../store/userScope';
 import { useNotifications } from '../Notifications/NotificationsProvider';
 import { Icon } from '../Icon/Icon';
 
@@ -22,6 +24,14 @@ function keyFor(prefix: string, title: string) {
   return prefix + btoa(encodeURIComponent(title)).replace(/=/g, '');
 }
 
+// El texto viene del PDF: se pinta como texto, nunca como HTML.
+function Highlight({ text, query }: { text: string; query: string }) {
+  const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escaped) return <>{text}</>;
+  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
+  return <>{parts.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))}</>;
+}
+
 export function BookReader() {
   const { title, author, close } = useBookReaderStore();
   const notify = useNotifications();
@@ -32,8 +42,9 @@ export function BookReader() {
   const canvasRightRef = useRef<HTMLCanvasElement>(null);
   const searchQueryRef = useRef('');
 
-  const bookKey = keyFor('ml_pdf_', title);
-  const bmarkKey = keyFor('ml_bm_', title);
+  const userId = useAuthStore((s) => s.user?.id);
+  const bookKey = scopedKey(keyFor('ml_pdf_', title), userId);
+  const bmarkKey = scopedKey(keyFor('ml_bm_', title), userId);
 
   const [totalPages, setTotalPages] = useState(0);
   const [spread, setSpread] = useState(1);
@@ -160,7 +171,7 @@ export function BookReader() {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    window.pdfjsLib.getDocument({ data: bytes }).promise
+    window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise
       .then((pdf: any) => {
         pdfDocRef.current = pdf;
         setTotalPages(pdf.numPages);
@@ -292,9 +303,7 @@ export function BookReader() {
           if (idx > -1) {
             const start = Math.max(0, idx - 35);
             const end = Math.min(txt.length, idx + q.length + 55);
-            let ctxStr = txt.substring(start, end).trim();
-            const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-            ctxStr = ctxStr.replace(re, (m: string) => `<mark>${m}</mark>`);
+            const ctxStr = txt.substring(start, end).trim();
             hits.push({ page: n, ctx: (start > 0 ? '...' : '') + ctxStr + (end < txt.length ? '...' : '') });
           }
           searchPage(n + 1);
@@ -498,7 +507,7 @@ export function BookReader() {
                           <span className="br-hit-page">Página {h.page}</span>
                           <span className="br-hit-arrow"><Icon name="arrow-right" size={11} /></span>
                         </div>
-                        <span className="br-hit-text" dangerouslySetInnerHTML={{ __html: h.ctx }} />
+                        <span className="br-hit-text"><Highlight text={h.ctx} query={searchInput} /></span>
                       </div>
                     ))}
                   </>

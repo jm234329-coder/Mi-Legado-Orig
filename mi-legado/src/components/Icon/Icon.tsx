@@ -10,9 +10,16 @@ export type IconName =
   | 'crown' | 'megaphone' | 'lock' | 'unlock' | 'skull' | 'confetti' | 'palette'
   | 'heart' | 'message-circle' | 'sun' | 'stop' | 'arrow-left' | 'arrow-right'
   | 'arrow-up' | 'arrow-down' | 'arrow-up-right' | 'undo' | 'x' | 'plus'
-  | 'chevron-right' | 'chevron-left' | 'info' | 'mirror' | 'gauge';
+  | 'chevron-right' | 'chevron-left' | 'info' | 'mirror' | 'gauge'
+  | 'calendar' | 'save' | 'trash' | 'ladder' | 'flag' | 'edit';
 
 const PATHS: Record<IconName, string> = {
+  calendar: 'M4 6h16v15H4z M4 10h16 M8 3v4 M16 3v4',
+  save: 'M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7',
+  trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 14h10l1-14 M10 11v6 M14 11v6',
+  ladder: 'M7 3v18 M17 3v18 M7 7h10 M7 12h10 M7 17h10',
+  flag: 'M5 21V4 M5 4h12l-2.5 4.5L17 13H5',
+  edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
   home: 'M3 11.5 12 4l9 7.5 M5 10v10h5v-6h4v6h5V10',
   bolt: 'M13 2 4 14h6l-1 8 9-12h-6l1-8Z',
   eye: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',

@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { content } from '../../data/content';
 import { useBookReaderStore } from '../../store/useBookReaderStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { scopedKey } from '../../store/userScope';
 
 type Tab = 'all' | 'progress' | 'done' | 'fav';
 
-function hasPDF(title: string) {
+function hasPDF(title: string, userId: string | undefined) {
   const key = 'ml_pdf_' + btoa(encodeURIComponent(title)).replace(/=/g, '');
-  return !!localStorage.getItem(key);
+  return !!localStorage.getItem(scopedKey(key, userId));
 }
 
 export function Biblioteca() {
   const [tab, setTab] = useState<Tab>('all');
   const open = useBookReaderStore((s) => s.open);
+  const userId = useAuthStore((s) => s.user?.id);
 
   const books = content.books.filter((b) => {
     if (tab === 'progress') return b.status === 'EN PROGRESO';
@@ -49,7 +52,7 @@ export function Biblioteca() {
           </div>
         ) : (
           books.map((b, i) => {
-            const pdfReady = hasPDF(b.title);
+            const pdfReady = hasPDF(b.title, userId);
             return (
               <div
                 className="bib-card"

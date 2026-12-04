@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { switchUserData } from './userScope';
 
 export interface Profile {
   id: string;
@@ -40,6 +41,7 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
 }
 
 let initStarted = false;
+let activeUserId: string | null | undefined;
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
   session: null,
@@ -53,15 +55,25 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     if (initStarted) return;
     initStarted = true;
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      const profile = session?.user ? await fetchProfile(session.user.id) : null;
-      set({ session, user: session?.user ?? null, profile, initialized: true });
-    });
+    supabase.auth.getSession().then(({ data: { session } }) => applySession(session));
+    supabase.auth.onAuthStateChange((_event, session) => applySession(session));
 
-    supabase.auth.onAuthStateChange(async (_event, session) => {
-      const profile = session?.user ? await fetchProfile(session.user.id) : null;
-      set({ session, user: session?.user ?? null, profile, initialized: true });
-    });
+    function applySession(session: Session | null) {
+      const userId = session?.user.id ?? null;
+      if (userId !== activeUserId) {
+        activeUserId = userId;
+        switchUserData(userId);
+        set({ profile: null });
+      }
+      set({ session, user: session?.user ?? null, initialized: true });
+      // Fuera del callback: llamar a Supabase dentro de onAuthStateChange puede bloquearlo.
+      if (userId) {
+        setTimeout(async () => {
+          const profile = await fetchProfile(userId);
+          if (activeUserId === userId) set({ profile });
+        }, 0);
+      }
+    }
   },
 
   signUp: async (email, password, name) => {

@@ -28,10 +28,10 @@ export function ExportButtons({ plan, days }: Props) {
 
   return (
     <div style={{ display: 'flex', gap: 8 }}>
-      <button className="evo2-btn evo2-btn--ghost evo2-btn--sm" onClick={handleCsv} disabled={exporting !== null}>
+      <button className="ce-btn ce-btn--ghost" onClick={handleCsv} disabled={exporting !== null}>
         <Icon name="bar-chart" size={13} /> {exporting === 'csv' ? 'Exportando...' : 'CSV'}
       </button>
-      <button className="evo2-btn evo2-btn--ghost evo2-btn--sm" onClick={handleXlsx} disabled={exporting !== null}>
+      <button className="ce-btn ce-btn--ghost" onClick={handleXlsx} disabled={exporting !== null}>
         <Icon name="bar-chart" size={13} /> {exporting === 'xlsx' ? 'Exportando...' : 'Excel'}
       </button>
     </div>

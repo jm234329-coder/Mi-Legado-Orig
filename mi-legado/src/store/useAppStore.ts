@@ -24,6 +24,8 @@ interface AppState {
   currentMood: Mood;
   chatHistory: ChatMessage[];
   avatar: string | null;
+  goalTheme: 'light' | 'dark';
+  trackerSource: 'plan' | 'goal';
 
   setTheme: (id: string) => void;
   addXP: (amount: number) => void;
@@ -33,20 +35,28 @@ interface AppState {
   setCurrentMood: (mood: Mood) => void;
   addChatMessage: (msg: ChatMessage) => void;
   setAvatar: (dataUrl: string) => void;
+  setGoalTheme: (mode: 'light' | 'dark') => void;
+  setTrackerSource: (source: 'plan' | 'goal') => void;
 }
+
+export const appInitialState = {
+  theme: 'default',
+  xp: user.xp,
+  missionsDone: ['m5'],
+  weeklyDone: ['w1', 'w2', 'w3', 'w5', 'w7'],
+  weeklyFailed: ['w4', 'w6', 'w8'],
+  diaryEntries: [] as DiaryEntry[],
+  currentMood: { icon: 'flame', label: 'Motivado' } as Mood,
+  chatHistory: [] as ChatMessage[],
+  avatar: null as string | null,
+  goalTheme: 'light' as 'light' | 'dark',
+  trackerSource: 'plan' as 'plan' | 'goal',
+};
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      theme: 'default',
-      xp: user.xp,
-      missionsDone: ['m5'],
-      weeklyDone: ['w1', 'w2', 'w3', 'w5', 'w7'],
-      weeklyFailed: ['w4', 'w6', 'w8'],
-      diaryEntries: [],
-      currentMood: { icon: 'flame', label: 'Motivado' },
-      chatHistory: [],
-      avatar: null,
+      ...appInitialState,
 
       setTheme: (id) => {
         set({ theme: id });
@@ -80,6 +90,8 @@ export const useAppStore = create<AppState>()(
       setCurrentMood: (mood) => set({ currentMood: mood }),
       addChatMessage: (msg) => set((s) => ({ chatHistory: [...s.chatHistory, msg] })),
       setAvatar: (dataUrl) => set({ avatar: dataUrl }),
+      setGoalTheme: (mode) => set({ goalTheme: mode }),
+      setTrackerSource: (source) => set({ trackerSource: source }),
     }),
     { name: 'ml_app_state' }
   )

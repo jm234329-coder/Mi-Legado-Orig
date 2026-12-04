@@ -2,7 +2,7 @@ import { Icon } from '../../components/Icon/Icon';
 
 export function LegalNote() {
   return (
-    <div className="evo2-legal">
+    <div className="evo-legal">
       <Icon name="info" size={15} />
       <span>
         Esta proyección es un modelo matemático teórico, no una garantía de rendimiento. Ningún instrumento

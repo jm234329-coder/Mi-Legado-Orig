@@ -23,14 +23,18 @@ interface AcademiaState {
   };
 }
 
+export const academiaInitialState = {
+  unlockedLevels: ['psicologia'],
+  completedLessons: [] as string[],
+  completedCourses: [] as string[],
+  completedLevels: [] as string[],
+  earnedXP: 0,
+};
+
 export const useAcademiaStore = create<AcademiaState>()(
   persist(
     (set, get) => ({
-      unlockedLevels: ['psicologia'],
-      completedLessons: [],
-      completedCourses: [],
-      completedLevels: [],
-      earnedXP: 0,
+      ...academiaInitialState,
 
       isLevelUnlocked: (levelId) => get().unlockedLevels.includes(levelId),
       isLevelCompleted: (levelId) => get().completedLevels.includes(levelId),

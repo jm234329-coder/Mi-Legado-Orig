@@ -44,8 +44,8 @@ export function DateRangeCalendar({ startDate, endDate, onConfirm, minDate }: Pr
   const totalDays = Math.round((range.endDate.getTime() - range.startDate.getTime()) / 86400000) + 1;
 
   return (
-    <div className="evo2-daterange" ref={wrapRef}>
-      <button type="button" className="evo2-daterange__trigger" onClick={() => setOpen((v) => !v)}>
+    <div className="ce-date" ref={wrapRef}>
+      <button type="button" className="ce-date__trigger" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span>
           {format(startDate, "d 'de' MMM yyyy", { locale: es })} — {format(endDate, "d 'de' MMM yyyy", { locale: es })}
         </span>
@@ -53,24 +53,24 @@ export function DateRangeCalendar({ startDate, endDate, onConfirm, minDate }: Pr
       </button>
 
       {open && (
-        <div className="evo2-daterange__popover">
+        <div className="ce-date__popover">
           <DateRange
             ranges={[range]}
             onChange={handleChange}
-            months={2}
+            months={window.matchMedia('(max-width: 760px)').matches ? 1 : 2}
             direction="horizontal"
             moveRangeOnFirstSelection={false}
             minDate={minDate}
             locale={es}
-            rangeColors={['#C9DA3A']}
+            rangeColors={['var(--gold)']}
             showDateDisplay={false}
           />
-          <div className="evo2-daterange__footer">
-            <span className="evo2-hint" style={{ marginRight: 'auto', alignSelf: 'center' }}>
+          <div className="ce-date__footer">
+            <span>
               {totalDays} día{totalDays !== 1 ? 's' : ''} seleccionados
             </span>
-            <button type="button" className="evo2-btn evo2-btn--ghost evo2-btn--sm" onClick={() => setOpen(false)}>Cancelar</button>
-            <button type="button" className="evo2-btn evo2-btn--primary evo2-btn--sm" onClick={confirm}>Confirmar rango</button>
+            <button type="button" className="ce-btn ce-btn--ghost" onClick={() => setOpen(false)}>Cancelar</button>
+            <button type="button" className="ce-btn ce-btn--primary" onClick={confirm}>Confirmar rango</button>
           </div>
         </div>
       )}

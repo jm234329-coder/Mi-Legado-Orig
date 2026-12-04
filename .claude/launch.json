@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "mi-legado", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "mi-legado-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "mi-legado", "run", "preview", "--", "--port", "4175", "--strictPort"],
+      "port": 4175
     }
   ]
 }

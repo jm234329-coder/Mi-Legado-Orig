@@ -17,17 +17,25 @@ export interface SimDay {
  * Es la única función que conoce esta matemática: todo lo demás (tabla,
  * gráficas, exportación, consulta puntual) la consume, nunca la repite.
  */
+export const MAX_DAYS = 3650;
+export const MAX_BALANCE = 1e12;
+
+/** Devuelve menos de `totalDays` filas si se supera MAX_DAYS o MAX_BALANCE. */
 export function simulateTiered(initial: number, pct: number, totalDays: number, startDate: Date): SimDay[] {
   let tierBase = initial;
   let dailyGain = tierBase * (pct / 100);
   let balance = initial;
   const days: SimDay[] = [];
 
-  for (let day = 1; day <= totalDays; day++) {
+  for (let day = 1; day <= Math.min(totalDays, MAX_DAYS); day++) {
     balance += dailyGain;
+    if (!(balance <= MAX_BALANCE)) break;
 
-    while (balance >= tierBase + 100) {
-      tierBase += 100;
+    if (balance >= tierBase + 100) {
+      // Salta de una vez casi todos los tramos; el while remata el borde.
+      const skip = Math.max(0, Math.floor((balance - tierBase) / 100) - 1);
+      tierBase += skip * 100;
+      while (balance >= tierBase + 100) tierBase += 100;
       dailyGain = tierBase * (pct / 100);
     }
 
