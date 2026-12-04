@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "mi-legado",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "mi-legado", "-p", "3000", "--no-clipboard"],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "mi-legado", "run", "dev"],
       "port": 3000
     }
   ]
